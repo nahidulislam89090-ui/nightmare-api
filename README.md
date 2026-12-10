@@ -1,6 +1,9 @@
 <<<<<<< HEAD
 # Night Watch Pro — Fraud Detection & Investigation Platform
 
+username: admin
+password: NightWatchAdmin!2027
+
 Comprehensive, persistent, double-entry-ledger-backed **Fraud Detection & Investigation Platform** built on the Night Watch Real-Time Rule Engine.
 
 ## Key Capabilities
