@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night Watch Pro — Fraud Detection &amp; Investigation Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <h1>NIGHT WATCH <span class="badge-pro">PRO</span></h1>
+      <span class="subtitle">Byte City Bank · Real-Time Fraud Operations</span>
+    </div>
+    <div class="auth-bar" id="authBar">
+      <span id="userBadge" class="user-badge hidden"></span>
+      <button id="logoutBtn" class="btn btn-sm btn-outline hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login Panel -->
+    <section id="loginView" class="card login-card">
+      <h2>Operator Sign In</h2>
+      <p class="muted">Authenticate with your RBAC credentials (ADMIN, ANALYST, or SERVICE) to access the Operations Console.</p>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-row">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="analyst" required />
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" required />
+        </div>
+        <div id="loginError" class="error-text hidden"></div>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+    </section>
+
+    <!-- Main App Shell -->
+    <section id="appView" class="hidden">
+      <nav class="tabs" id="navTabs">
+        <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Monitoring Dashboard</button>
+        <button class="tab" data-tab="investigations" onclick="switchTab('investigations')">Investigation Console</button>
+        <button class="tab" data-tab="rules" onclick="switchTab('rules')">Rule Studio</button>
+        <button class="tab" data-tab="graph" onclick="switchTab('graph')">Fraud Network</button>
+        <button class="tab" data-tab="replay" onclick="switchTab('replay')">Event Replay</button>
+        <button class="tab" data-tab="analytics" onclick="switchTab('analytics')">Risk &amp; Audit</button>
+      </nav>
+
+      <!-- Tab 1: Dashboard -->
+      <div id="tab-dashboard" class="tab-panel">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Transaction Volume &amp; Flagged Activity</h3>
+              <button class="btn btn-sm btn-outline" onclick="loadDashboard()">Refresh</button>
+            </div>
+            <div id="volumeChart" class="chart-box"></div>
+          </div>
+          <div class="card">
+            <h3>Account Balances &amp; Freeze Status</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Session</th><th>Account</th><th>Available</th><th>Reserved</th><th>Status</th></tr></thead>
+                <tbody id="accountsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Transaction Stream</h3>
+            <div class="filters">
+              <input type="text" id="txSearch" placeholder="Search account / session..." oninput="loadTransactions()" />
+              <select id="txDecisionFilter" onchange="loadTransactions()">
+                <option value="">All Decisions</option>
+                <option value="APPROVE">APPROVE</option>
+                <option value="HOLD">HOLD</option>
+                <option value="DECLINE">DECLINE</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Session</th><th>Seq</th><th>Type</th><th>Account</th><th>Amount</th><th>Decision</th><th>Reason</th><th>Risk</th><th>Balance After</th></tr>
+              </thead>
+              <tbody id="txTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Investigations -->
+      <div id="tab-investigations" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Suspicious / HOLD Queue</h3>
+              <select id="queueStatusFilter" onchange="loadInvestigations()">
+                <option value="OPEN">OPEN Holds</option>
+                <option value="ALL">All Holds</option>
+                <option value="RESOLVED_FRAUD">Resolved Fraud</option>
+                <option value="RESOLVED_LEGIT">Resolved Legit</option>
+              </select>
+            </div>
+            <div id="queueList" class="queue-list"></div>
+          </div>
+          <div class="card" id="caseDetailCard">
+            <h3>Case Inspector</h3>
+            <p class="muted">Select a HOLD case from the queue to inspect facts, evidence, and submit an analyst verdict.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Analyst Activity</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Session</th><th>Ref Seq</th><th>Verdict</th><th>Analyst</th><th>Comment</th><th>Time</th></tr></thead>
+              <tbody id="activityTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Rule Studio -->
+      <div id="tab-rules" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Rule Compiler &amp; Diagnostics</h3>
+            <div class="form-row">
+              <label>Rule ID</label>
+              <input type="text" id="ruleIdInput" value="R-STUDIO-01" />
+            </div>
+            <div class="form-row">
+              <label>English Rule Text (Rule Language §1.7)</label>
+              <textarea id="ruleTextInput" rows="4">If the amount is 25000 Taka or more and the payee is new, then hold it for the analysts as an account takeover, and keep checking the rest.</textarea>
+            </div>
+            <button class="btn btn-primary" onclick="compilePreviewRule()">Compile &amp; Validate</button>
+            <pre id="compileOutput" class="code-box"></pre>
+          </div>
+          <div class="card">
+            <h3>Ruleset Versions</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Session</th><th>Version</th><th>Active</th><th>Rules</th><th>Actions</th></tr></thead>
+                <tbody id="rulesetsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Fraud Network -->
+      <div id="tab-graph" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Entity Relationship Graph (Customers, Accounts, Payees, Devices)</h3>
+            <button class="btn btn-sm btn-outline" onclick="loadGraph()">Refresh Graph</button>
+          </div>
+          <svg id="networkSvg" width="100%" height="460" class="network-svg"></svg>
+        </div>
+      </div>
+
+      <!-- Tab 5: Event Replay -->
+      <div id="tab-replay" class="tab-panel hidden">
+        <div class="card">
+          <h3>Non-Destructive Deterministic Event Replay</h3>
+          <div class="filters">
+            <input type="text" id="replaySessionId" placeholder="Session ID (e.g. S-014)" />
+            <input type="number" id="replayRulesetId" placeholder="Ruleset ID (optional)" />
+            <button class="btn btn-primary" onclick="runReplay()">Run Replay</button>
+          </div>
+          <div id="replaySummary" class="muted" style="margin-top:12px;"></div>
+          <div class="table-wrap" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>Seq</th><th>Type</th><th>Original</th><th>Replayed</th><th>Diff</th><th>Reason Codes</th><th>Explanation</th></tr></thead>
+              <tbody id="replayTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 6: Risk Analytics & Audit -->
+      <div id="tab-analytics" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Account Risk Profiles</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Session</th><th>Account</th><th>Avg Risk</th><th>Flagged</th><th>Frozen</th><th>Action</th></tr></thead>
+                <tbody id="riskProfilesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Fraud Category Breakdown</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Reason Code</th><th>Count</th><th>Total Amount</th></tr></thead>
+                <tbody id="categoriesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Double-Entry Ledger Reconciliation &amp; Audit Trail</h3>
+          <div id="reconcileBox" class="code-box" style="margin-bottom:12px;">Select "Reconcile" on an account above to verify SUM(DEBIT) == SUM(CREDIT).</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Actor</th><th>Role</th><th>Action</th><th>Resource</th><th>Correlation ID</th></tr></thead>
+              <tbody id="auditTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
