@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Night Watch Pro — Fraud Detection & Investigation Platform
 
 Comprehensive, persistent, double-entry-ledger-backed **Fraud Detection & Investigation Platform** built on the Night Watch Real-Time Rule Engine.
@@ -52,3 +53,6 @@ alembic upgrade head
 python -m pytest -v
 ```
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the ER diagram, accounting semantics, and system design.
+=======
+# nightmare-api
+>>>>>>> 6be6f6b74a1329904a5f43f920f77c2e18c00717
